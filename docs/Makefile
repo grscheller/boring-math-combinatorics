@@ -1,78 +1,84 @@
 # Makefile for Sphinx documentation
+#
+#   uv run make devel   build docs for the working tree -> devel/
+#   make curr_release   build docs for the current PyPI release -> build/curr_release/
+#   make prev_release   build docs for the previous PyPI release -> build/prev_release/
+#
+# Only build/ is deployed to GitHub Pages.
+#
+# The release targets document whatever version of the package is installed
+# in the active environment (CI installs it from PyPI), using the docs/source
+# tree from the release's git tag vX.Y.Z with this commit's conf.py, _static
+# and _templates laid over it. Tags made before docs/source existed fall back
+# to this commit's docs/source. A missing tag is an error.
+#
+# Update both versions in the release commit, the one that gets tagged.
 
-# Last and future releases
-#  - former needs to agree with PyPI
-#  - later needs to agree with pyproject.toml
 PROJECT_NAME = Combinatorics
 PYPI_NAME = combinatorics
-RELEASE_VERSION = 2.0.1
-DEVEL_VERSION = 2.0.2
-CUSTOM_VERSION = 0.0.0
+CURR_RELEASE_VERSION = 2.0.1
+PREV_RELEASE_VERSION = 2.0.0
 
 SPHINXOPTS ?=
 SPHINXBUILD ?= sphinx-build
-SOURCEDIR = source
-BUILDDIR = build
 
-STATICDIR = source/_static
-TEMPLATEDIR = source/_templates
+# source/conf.py reads these from the environment
+export PROJECT_NAME PYPI_NAME DOCS_TYPE
 
-# Put help first so that "make" without argument is like "make help".
 help:
-	@$(SPHINXBUILD) -M help "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS)
+	@echo 'To build docs: uv run make {devel | curr_release | prev_release}'
 
-clean_source:
-	@rm -f "$(SOURCEDIR)"/conf.py
+devel:        DOCS_TYPE = devel
+devel:        OUTDIR    = devel
+devel:        SRCDIR    = source
+curr_release: DOCS_TYPE = curr_release
+curr_release: OUTDIR    = build/curr_release
+curr_release: TAG       = v$(CURR_RELEASE_VERSION)
+prev_release: DOCS_TYPE = prev_release
+prev_release: OUTDIR    = build/prev_release
+prev_release: TAG       = v$(PREV_RELEASE_VERSION)
+curr_release prev_release: SRCDIR = tag-src/$(DOCS_TYPE)
 
-clean_devel:
-	@rm -rf "$(BUILDDIR)"/development
+# The published builds also need the landing page
+curr_release prev_release: build/index.html
 
-clean_release:
-	@rm -rf "$(BUILDDIR)"/release
+devel curr_release prev_release:
+	@command -v $(SPHINXBUILD) >/dev/null 2>&1 || { \
+	    echo 'Error: $(SPHINXBUILD) not found.'; echo; \
+	    $(MAKE) --no-print-directory help; exit 1; }
+	@$(if $(TAG),$(call tag_source,$(TAG),$(SRCDIR)))
+	@rm -rf '$(OUTDIR)'
+	@$(SPHINXBUILD) -b html '$(SRCDIR)' '$(OUTDIR)' $(SPHINXOPTS)
 
-clean_custom:
-	@rm -rf "$(BUILDDIR)"/custom
+# $(call tag_source,TAG,DIR): docs/source as of TAG, current conf.py on top
+define tag_source
+git rev-parse -q --verify 'refs/tags/$(1)^{commit}' >/dev/null || { \
+    echo 'Error: git tag $(1) not found, every PyPI release needs one.'; exit 1; }; \
+rm -rf '$(2)' && mkdir -p '$(2)'; \
+if git cat-file -e '$(1):docs/source' 2>/dev/null; then \
+    git -C "$$(git rev-parse --show-toplevel)" archive '$(1):docs/source' | tar -x -C '$(2)'; \
+else \
+    echo 'Note: $(1) has no docs/source, using the current one.'; \
+    cp -R source/. '$(2)'; \
+fi; \
+rm -rf '$(2)/_static' '$(2)/_templates'; \
+cp -R source/conf.py source/_static source/_templates '$(2)/'
+endef
 
-clean: clean_devel clean_release clean_custom clean_source
-	@rm -rf $(BUILDDIR)
+build/index.html: index.html.in Makefile
+	@mkdir -p build
+	@sed -e 's/@CURR_RELEASE@/$(CURR_RELEASE_VERSION)/g' \
+	     -e 's/@PREV_RELEASE@/$(PREV_RELEASE_VERSION)/g' \
+	     -e 's/@PROJECTNAME@/$(PROJECT_NAME)/g' \
+	     -e 's/@PYPINAME@/$(PYPI_NAME)/g' \
+	     $< > $@
+
+clean:
+	@rm -rf build devel tag-src
 	@echo Removed all doc build artifacts.
 
-setup_devel: clean_devel
-	@./gen_conf.py devel "$(DEVEL_VERSION)" "$(PROJECT_NAME)" "$(PYPI_NAME)" > "$(SOURCEDIR)"/conf.py
+# Expose Makefile variables to scripts: make print-CURR_RELEASE_VERSION
+print-%:
+	@echo $($*)
 
-setup_release: clean_release
-	@./gen_conf.py release "$(RELEASE_VERSION)" "$(PROJECT_NAME)" "$(PYPI_NAME)" > "$(SOURCEDIR)"/conf.py
-
-setup_custom: clean_custom
-	@./gen_conf.py custom "$(CUSTOM_VERSION)" "$(PROJECT_NAME)" "$(PYPI_NAME)" > "$(SOURCEDIR)"/conf.py
-
-setup_redo: clean_custom
-	@echo Redoing custom build with a possibly reeditted conf.py
-	@./gen_conf.py redo "" "" ""
-
-# Build development labeled html docs.
-devel: Makefile setup_devel
-	@$(SPHINXBUILD) -M html "$(SOURCEDIR)" "$(BUILDDIR)"/development $(SPHINXOPTS)
-
-# Build release labeled html docs.
-release: Makefile setup_release
-	@$(SPHINXBUILD) -M html "$(SOURCEDIR)" "$(BUILDDIR)"/release $(SPHINXOPTS)
-
-# Build custom labeled html docs.
-custom: Makefile setup_custom
-	@$(SPHINXBUILD) -M html "$(SOURCEDIR)" "$(BUILDDIR)"/custom $(SPHINXOPTS)
-
-# Build HTML docs with previous generated (possibly hand edited) source/conf.py,
-# put results in $(BUILDDIR)/custom.
-redo: Makefile setup_redo
-	@$(SPHINXBUILD) -M html "$(SOURCEDIR)" "$(BUILDDIR)"/custom $(SPHINXOPTS)
-
-# Catch-all target: route all unknown targets to Sphinx and save to $(BUILDDIR)/custom.
-# Reuse a previously generated source/conf.py.
-%: Makefile setup_redo
-	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)"/custom $(SPHINXOPTS)
-
-.PHONY: help Makefile
-.PHONY: setup_devel setup_release setup_custom
-.PHONY: devel release
-.PHONY: clean_source clean_devel clean_release clean_custom clean
+.PHONY: help clean devel curr_release prev_release

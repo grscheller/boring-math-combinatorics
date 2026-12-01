@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "boring-math-combinatorics"
-version = "2.1.0"
+version = "5.0.0"
 description = "Combinatorics library."
 readme = "README.md"
 requires-python = ">=3.14"  # floor: PEP 649/749 deferred annotations — class-level self-reference NameErrors on <3.14
@@ -27,15 +27,14 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "pythonic-fp-circulararray>=6.1.1",
-  "pythonic-fp-fptools>=5.4.0",
-  "pythonic-fp-iterables>=5.1.4",
-  "boring-math-number-theory>=2.0.3",
+  "pythonic-fp-circulararray>=6.4.0,<7",
+  "pythonic-fp-iterables>=6.0.0,<7",
+  "boring-math-number-theory>=5.0.0,<6",
 ]
 
 [project.urls]
 Changelog = "https://github.com/grscheller/boring-math-combinatorics/blob/main/CHANGELOG.md"
-Documentation ="https://grscheller.github.io/boring-math-combinatorics/release/html/"
+Documentation = "https://grscheller.github.io/boring-math-combinatorics"
 Homepage = "https://grscheller.github.io/boring-math/"
 Source = "https://github.com/grscheller/boring-math-combinatorics"
 

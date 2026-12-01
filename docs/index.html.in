@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Boring Math - @PROJECTNAME@ documentation</title>
+  <style>
+    /* Palette lifted from Furo's own CSS so this page matches the Sphinx builds. */
+    :root {
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
+        sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      --font-stack--monospace: "SFMono-Regular", Menlo, Consolas, Monaco,
+        "Liberation Mono", "Lucida Console", monospace;
+
+      --color-foreground-primary: #000;
+      --color-foreground-secondary: #5a5c63;
+      --color-foreground-muted: #6b6f76;
+      --color-background-primary: #fff;
+      --color-background-secondary: #f8f9fb;
+      --color-background-hover: #efeff4;
+      --color-background-border: #eeebee;
+      --color-brand-primary: #0a4bff;
+      --color-brand-content: #2757dd;
+      --color-brand-visited: #872ee0;
+      --color-card-background: transparent;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-foreground-primary: #cfd0d0;
+        --color-foreground-secondary: #9ca0a5;
+        --color-foreground-muted: #81868d;
+        --color-background-primary: #131416;
+        --color-background-secondary: #1a1c1e;
+        --color-background-hover: #1e2124;
+        --color-background-border: #303335;
+        --color-brand-primary: #3d94ff;
+        --color-brand-content: #5ca5ff;
+        --color-brand-visited: #b27aeb;
+        --color-card-background: #18181a;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--color-background-primary);
+      color: var(--color-foreground-primary);
+      font-family: var(--font-stack);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    main {
+      margin: 0 auto;
+      max-width: 46em;
+      padding: 3rem 1.5rem 2rem;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 0.5rem;
+    }
+
+    .lede {
+      color: var(--color-foreground-secondary);
+      margin: 0 0 2.5rem;
+    }
+
+    a {
+      color: var(--color-brand-content);
+      text-decoration: underline;
+      text-decoration-color: var(--color-background-border);
+    }
+
+    a:hover {
+      text-decoration-color: var(--color-foreground-muted);
+    }
+
+    a:visited {
+      color: var(--color-brand-visited);
+    }
+
+    .builds {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      margin-bottom: 2.5rem;
+    }
+
+    .build {
+      background: var(--color-card-background);
+      border: 1px solid var(--color-background-border);
+      border-radius: 0.4rem;
+      color: inherit;
+      display: block;
+      padding: 1.25rem 1.5rem;
+      text-decoration: none;
+      transition: background 0.15s ease-out, border-color 0.15s ease-out;
+    }
+
+    .build:hover,
+    .build:focus-visible {
+      background: var(--color-background-hover);
+      border-color: var(--color-foreground-muted);
+    }
+
+    .build:visited {
+      color: inherit;
+    }
+
+    .build .name {
+      color: var(--color-brand-primary);
+      display: block;
+      font-size: 1.25em;
+      font-weight: 700;
+    }
+
+    .build .version {
+      color: var(--color-foreground-primary);
+      display: block;
+      font-family: var(--font-stack--monospace);
+      font-size: 0.8125em;
+      margin-top: 0.3rem;
+    }
+
+    .build .note {
+      color: var(--color-foreground-secondary);
+      display: block;
+      font-size: 0.875em;
+      margin-top: 0.6rem;
+    }
+
+    h2 {
+      font-size: 0.8125em;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin: 0 0 0.5rem;
+      text-transform: uppercase;
+      color: var(--color-foreground-muted);
+    }
+
+    ul.links {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    ul.links li {
+      margin: 0.3rem 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--color-background-border);
+      color: var(--color-foreground-secondary);
+      font-size: 0.875em;
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Boring Math - @PROJECTNAME@</h1>
+    <p class="lede">
+      Combinatorics library.
+    </p>
+
+    <div class="builds">
+      <a class="build" href="curr_release/">
+        <span class="name">Current release documentation</span>
+        <span class="version">boring-math-@PYPINAME@ @CURR_RELEASE@</span>
+        <span class="note">Documents the latest PyPI release.</span>
+      </a>
+      <a class="build" href="prev_release/">
+        <span class="name">Previous release documentation</span>
+        <span class="version">boring-math-@PYPINAME@ @PREV_RELEASE@</span>
+        <span class="note">Documents the PyPI release before it.</span>
+      </a>
+    </div>
+
+    <h2>Project Links</h2>
+    <ul class="links">
+      <li>PyPI project
+        <a href="https://pypi.org/project/boring-math-@PYPINAME@/">boring-math-@PYPINAME@</a>.
+      </li>
+      <li>GitHub source code repo
+        <a href="https://github.com/grscheller/boring-math-@PYPINAME@">grscheller/boring-math-@PYPINAME@</a>.
+      </li>
+      <li>Part of the
+        <a href="https://grscheller.github.io/boring-math">Boring Math</a>
+        family of projects.
+      </li>
+    </ul>
+
+    <footer>Copyright &copy; 2016-2026, Geoffrey R. Scheller</footer>
+  </main>
+</body>
+
+</html>

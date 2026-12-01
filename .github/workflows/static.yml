@@ -1,4 +1,4 @@
-name: Build and Deploy Furo Themed Sphinx Documentation
+name: Deploy Sphinx docs for last releases
 
 on:
   push:
@@ -6,12 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  FULL_NAME: 'boring-math-combinatorics'
-  PROJECT_NAME: 'Combinatorics'
-  PYPI_NAME: 'combinatorics'
-  RELEASE_VERSION: '2.0.1'
-  DEVEL_VERSION: '2.0.2'
   PYTHON: '3.14'
+  UV_NO_SOURCES: '1'
 
 permissions:
   contents: read
@@ -23,36 +19,51 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # release docs are built from tags vX.Y.Z
 
-      - name: Select Python
-        uses: actions/setup-python@v6
+      - name: Install uv
+        uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
         with:
           python-version: ${{ env.PYTHON }}
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
 
-      - name: Install Sphinx Dependencies
+      - name: Install Graphviz
         run: |
-          pip install -r docs/requirements.txt
+          sudo apt-get update
           sudo apt-get install -y graphviz
 
-      - name: Build Release Docs
+      - name: Build Development Docs (check only, do not deploy)
+        env:
+          UV_PROJECT_ENVIRONMENT: .venv-devel
         run: |
-          pip install ${{ env.FULL_NAME }}
-          docs/gen_conf.py release "${{ env.RELEASE_VERSION }}" "${{ env.PROJECT_NAME }}" "${{ env.PYPI_NAME }}" > docs/source/conf.py
-          sphinx-build -M html docs/source docs/build/release
+          uv run --no-default-groups --group docs -- make -C docs devel
 
-      - name: Build Development Docs
+      - name: Build Current Release Docs
+        env:
+          UV_PROJECT_ENVIRONMENT: .venv-curr-release
         run: |
-          pip install -e .
-          docs/gen_conf.py devel "${{ env.DEVEL_VERSION }}" "${{ env.PROJECT_NAME }}" "${{ env.PYPI_NAME }}" > docs/source/conf.py
-          sphinx-build -M html docs/source docs/build/development
+          RELEASE=$(make -C docs -s --no-print-directory print-CURR_RELEASE_VERSION)
+          PROJECT=boring-math-$(make -C docs -s --no-print-directory print-PYPI_NAME)
+          uv sync --only-group docs
+          uv pip install --python .venv-curr-release "${PROJECT}==${RELEASE}"
+          PATH="$PWD/.venv-curr-release/bin:$PATH" make -C docs curr_release
+
+      - name: Build Prev Release Docs
+        env:
+          UV_PROJECT_ENVIRONMENT: .venv-prev-release
+        run: |
+          RELEASE=$(make -C docs -s --no-print-directory print-PREV_RELEASE_VERSION)
+          PROJECT=boring-math-$(make -C docs -s --no-print-directory print-PYPI_NAME)
+          uv sync --only-group docs
+          uv pip install --python .venv-prev-release "${PROJECT}==${RELEASE}"
+          PATH="$PWD/.venv-prev-release/bin:$PATH" make -C docs prev_release
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
@@ -62,6 +73,14 @@ jobs:
         with:
           path: docs/build
 
+  # Separate job: a failed deploy can be re-run on its own, without rebuilding
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v5
         id: deployment
