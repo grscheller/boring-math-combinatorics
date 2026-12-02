@@ -14,6 +14,23 @@ See [Semantic Versioning 2.0.0](https://semver.org).
 
 ## Releases and other important milestones
 
+### Version 5.0.0 - PyPI release date 2026-12-01
+
+Part of the coordinated boring-math 5.0.0 PyPI release. Start of a
+new rolling release series capped at `>=5.0,<6`. No API changes.
+
+- requires Python 3.14+, PEP 649/749 deferred annotations
+- declared missing dependency `boring-math-number-theory`;
+  2.0.0 and 2.0.1 imported it without declaring it
+- dependencies capped: pythonic-fp `>=6,<7`,
+  boring-math-number-theory `>=5.0,<6`; dropped unused
+  `pythonic-fp-fptools`
+- docs now built like the Pythonic FP projects: current and
+  previous PyPI releases published on GH-Pages
+
+Also removed `CHANGELOG.rst`. This will break some PyPI CHANGELOG
+links for previous releases.
+
 ### Version 2.0.1 - PyPI release date 2026-05-26
 
 Updated Sphinx documentation to most recent standards. Documentation
